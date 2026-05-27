@@ -1,0 +1,419 @@
+
+<style>
+:root {
+  --vb-accent: #1D9E75;
+  --vb-accent2: #0F6E56;
+  --vb-orange: #D85A30;
+  --vb-orange-lt: #FAECE7;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+#app { padding: 12px; max-width: 420px; margin: 0 auto; }
+
+.tab-bar {
+  display: flex; gap: 4px;
+  background: var(--color-background-secondary);
+  border-radius: var(--border-radius-lg);
+  padding: 4px; margin-bottom: 16px;
+}
+.tab-btn {
+  flex: 1; padding: 8px 4px; border: none; background: transparent;
+  border-radius: var(--border-radius-md); cursor: pointer;
+  font-size: 12px; font-weight: 500; color: var(--color-text-secondary);
+  transition: all 0.15s;
+}
+.tab-btn.active {
+  background: var(--color-background-primary);
+  color: var(--vb-accent2);
+  border: 0.5px solid var(--color-border-secondary);
+}
+
+.view { display: none; }
+.view.active { display: block; }
+
+/* チーム設定 */
+.team-row {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary);
+}
+.team-badge {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 500; flex-shrink: 0;
+}
+.team-input {
+  flex: 1; border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-md); padding: 7px 10px;
+  font-size: 14px; background: var(--color-background-primary);
+  color: var(--color-text-primary);
+}
+.team-input:focus { outline: none; border-color: var(--vb-accent); }
+
+/* 対戦表 */
+.match-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.match-table th, .match-table td {
+  border: 0.5px solid var(--color-border-tertiary);
+  text-align: center; padding: 6px 4px;
+}
+.match-table th { background: var(--color-background-secondary); font-weight: 500; font-size: 11px; }
+.match-table .diagonal { background: var(--color-background-tertiary); }
+.score-input {
+  width: 36px; border: none; background: transparent;
+  text-align: center; font-size: 13px; color: var(--color-text-primary);
+  padding: 2px;
+}
+.score-input:focus { outline: none; background: var(--color-background-secondary); border-radius: 4px; }
+.score-cell { display: flex; align-items: center; justify-content: center; gap: 2px; }
+.score-sep { color: var(--color-text-secondary); font-size: 11px; }
+
+/* 試合一覧 */
+.match-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg); padding: 12px 14px; margin-bottom: 10px;
+}
+.match-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+}
+.match-num {
+  font-size: 11px; color: var(--color-text-secondary); font-weight: 500;
+}
+.match-status {
+  font-size: 10px; padding: 2px 8px; border-radius: var(--border-radius-md); font-weight: 500;
+}
+.status-pending { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.status-done { background: #E1F5EE; color: #0F6E56; }
+.match-teams {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.match-team { flex: 1; text-align: center; }
+.match-team-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+.match-team-badge {
+  width: 28px; height: 28px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 500; margin: 4px auto;
+}
+.vs-area { text-align: center; }
+.vs-text { font-size: 10px; color: var(--color-text-secondary); display: block; margin-bottom: 4px; }
+.score-area {
+  display: flex; align-items: center; gap: 4px; justify-content: center;
+}
+.score-box {
+  width: 38px; height: 38px; border: 0.5px solid var(--color-border-secondary);
+  border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center;
+  font-size: 13px;
+}
+.score-box input {
+  width: 100%; height: 100%; border: none; background: transparent;
+  text-align: center; font-size: 16px; font-weight: 500; color: var(--color-text-primary);
+  padding: 0;
+}
+.score-box input:focus { outline: none; }
+.score-colon { color: var(--color-text-secondary); font-weight: 500; }
+
+/* 順位表 */
+.ranking-table { width: 100%; border-collapse: collapse; }
+.ranking-table th {
+  font-size: 11px; color: var(--color-text-secondary); font-weight: 500;
+  padding: 8px 6px; border-bottom: 0.5px solid var(--color-border-tertiary); text-align: center;
+}
+.ranking-table th:first-child { text-align: left; }
+.ranking-table td {
+  padding: 10px 6px; border-bottom: 0.5px solid var(--color-border-tertiary);
+  text-align: center; font-size: 13px;
+}
+.ranking-table td:first-child { text-align: left; }
+.ranking-table tr:last-child td { border-bottom: none; }
+.rank-num {
+  font-size: 16px; font-weight: 500; color: var(--color-text-secondary);
+}
+.rank-1 { color: #BA7517; }
+.rank-2 { color: #888780; }
+.rank-3 { color: #D85A30; }
+.team-cell { display: flex; align-items: center; gap: 8px; }
+.team-mini-badge {
+  width: 24px; height: 24px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 500; flex-shrink: 0;
+}
+.points-cell { font-weight: 500; font-size: 15px; color: var(--vb-accent2); }
+
+/* ルール */
+.rule-card {
+  background: var(--color-background-primary);
+  border: 0.5px solid var(--color-border-tertiary);
+  border-radius: var(--border-radius-lg); padding: 14px 16px; margin-bottom: 10px;
+}
+.rule-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 6px; }
+.rule-body { font-size: 13px; color: var(--color-text-secondary); line-height: 1.6; }
+
+.section-title {
+  font-size: 11px; font-weight: 500; color: var(--color-text-secondary);
+  text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px;
+}
+
+.badge-colors {
+  /* 5チーム分の色 */
+}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden">バレーボール自主大会管理ツール — チーム設定、対戦表、順位表</h2>
+
+<div id="app">
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)">
+    <div style="width:36px;height:36px;background:#E1F5EE;border-radius:50%;display:flex;align-items:center;justify-content:center">
+      <i class="ti ti-ball-volleyball" style="font-size:20px;color:#0F6E56" aria-hidden="true"></i>
+    </div>
+    <div>
+      <div style="font-size:16px;font-weight:500;color:var(--color-text-primary)">バレー大会</div>
+      <div style="font-size:12px;color:var(--color-text-secondary)">5チーム総当たり戦</div>
+    </div>
+  </div>
+
+  <div class="tab-bar" role="tablist">
+    <button class="tab-btn active" role="tab" onclick="switchTab('teams')"><i class="ti ti-users" aria-hidden="true"></i><br>チーム</button>
+    <button class="tab-btn" role="tab" onclick="switchTab('matches')"><i class="ti ti-ball" aria-hidden="true"></i><br>試合</button>
+    <button class="tab-btn" role="tab" onclick="switchTab('matrix')"><i class="ti ti-grid-3x3" aria-hidden="true"></i><br>対戦表</button>
+    <button class="tab-btn" role="tab" onclick="switchTab('ranking')"><i class="ti ti-trophy" aria-hidden="true"></i><br>順位</button>
+    <button class="tab-btn" role="tab" onclick="switchTab('rules')"><i class="ti ti-book" aria-hidden="true"></i><br>ルール</button>
+  </div>
+
+  <!-- チーム設定 -->
+  <div id="view-teams" class="view active">
+    <div class="section-title">チーム名を入力</div>
+    <div id="team-list"></div>
+    <div style="margin-top:14px;padding:10px 12px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)">
+      <div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">チーム名を入力すると対戦表・順位表に反映されます。セット数・得点を試合タブから入力してください。</div>
+    </div>
+  </div>
+
+  <!-- 試合一覧 -->
+  <div id="view-matches" class="view">
+    <div class="section-title">全10試合 — セット数を入力</div>
+    <div id="match-list"></div>
+  </div>
+
+  <!-- 対戦表 -->
+  <div id="view-matrix" class="view">
+    <div class="section-title">対戦表（縦=勝者側セット数）</div>
+    <div style="overflow-x:auto">
+      <table class="match-table" id="matrix-table"></table>
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary);line-height:1.6">例：A行B列=2、B行A列=1 → Aが2-1でBに勝利</div>
+  </div>
+
+  <!-- 順位表 -->
+  <div id="view-ranking" class="view">
+    <div class="section-title">現在の順位</div>
+    <div style="background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden">
+      <table class="ranking-table" id="ranking-table"></table>
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:var(--color-text-secondary);line-height:1.5">勝=2pt / 分=1pt / 敗=0pt。同点の場合はセット率で比較</div>
+  </div>
+
+  <!-- ルール -->
+  <div id="view-rules" class="view">
+    <div class="section-title">大会ルール</div>
+    <div class="rule-card">
+      <div class="rule-title"><i class="ti ti-list-check" aria-hidden="true" style="margin-right:6px;color:var(--vb-accent)"></i>試合形式</div>
+      <div class="rule-body">5チーム総当たり戦（全10試合）<br>各対戦：3セットマッチ</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title"><i class="ti ti-ball-volleyball" aria-hidden="true" style="margin-right:6px;color:var(--vb-accent)"></i>セット・得点</div>
+      <div class="rule-body">1・2セット目：25点先取（デュース有）<br>3セット目（ファイナル）：15点先取（デュース有）<br>デュース：2点差をつけた方が取得</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title"><i class="ti ti-trophy" aria-hidden="true" style="margin-right:6px;color:var(--vb-accent)"></i>勝敗・順位</div>
+      <div class="rule-body">勝利：2pt ／ 敗北：0pt<br>（引き分けが発生した場合 各1pt）<br>同点の場合：セット率 → 得点率の順で比較</div>
+    </div>
+    <div class="rule-card">
+      <div class="rule-title"><i class="ti ti-clock" aria-hidden="true" style="margin-right:6px;color:var(--vb-accent)"></i>その他</div>
+      <div class="rule-body">交代：1セットにつき6回まで<br>タイムアウト：1セットにつき2回（30秒）<br>サービス順はじゃんけんで決定</div>
+    </div>
+    <div style="padding:12px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);font-size:12px;color:var(--color-text-secondary);line-height:1.6">
+      ルールはこのコードを編集することで変更できます。大会主催者にお問い合わせください。
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS = [
+  {bg:'#E1F5EE',text:'#085041',border:'#0F6E56'},
+  {bg:'#E6F1FB',text:'#0C447C',border:'#185FA5'},
+  {bg:'#FAECE7',text:'#712B13',border:'#993C1D'},
+  {bg:'#FAEEDA',text:'#633806',border:'#854F0B'},
+  {bg:'#FBEAF0',text:'#72243E',border:'#993556'},
+];
+
+let teams = ['Aチーム','Bチーム','Cチーム','Dチーム','Eチーム'];
+const n = 5;
+
+function genMatches() {
+  const m = [];
+  let num = 1;
+  for(let i=0;i<n;i++) for(let j=i+1;j<n;j++) {
+    m.push({id:num++,a:i,b:j,sa:null,sb:null});
+  }
+  return m;
+}
+
+let matches = genMatches();
+
+function save() {
+  try { localStorage.setItem('vb_teams', JSON.stringify(teams)); } catch(e){}
+  try { localStorage.setItem('vb_matches', JSON.stringify(matches)); } catch(e){}
+}
+function load() {
+  try { const t=localStorage.getItem('vb_teams'); if(t) teams=JSON.parse(t); } catch(e){}
+  try { const m=localStorage.getItem('vb_matches'); if(m) matches=JSON.parse(m); } catch(e){}
+}
+
+function switchTab(name) {
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('view-'+name).classList.add('active');
+  const tabs=['teams','matches','matrix','ranking','rules'];
+  document.querySelectorAll('.tab-btn')[tabs.indexOf(name)].classList.add('active');
+  if(name==='matrix') renderMatrix();
+  if(name==='ranking') renderRanking();
+  if(name==='matches') renderMatches();
+}
+
+function teamBadge(i, size=32, fontSize=13) {
+  const c = COLORS[i];
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${c.bg};border:1.5px solid ${c.border};display:flex;align-items:center;justify-content:center;font-size:${fontSize}px;font-weight:500;color:${c.text};flex-shrink:0">${teams[i].charAt(0)}</div>`;
+}
+
+function renderTeams() {
+  const el = document.getElementById('team-list');
+  el.innerHTML = teams.map((t,i)=>`
+    <div class="team-row">
+      ${teamBadge(i)}
+      <input class="team-input" value="${t}" oninput="teams[${i}]=this.value;save();refreshAll()" placeholder="チーム${i+1}名" />
+    </div>
+  `).join('');
+}
+
+function renderMatches() {
+  const el = document.getElementById('match-list');
+  el.innerHTML = matches.map(m=>{
+    const done = m.sa!==null && m.sb!==null;
+    const winner = done ? (m.sa>m.sb?m.a:(m.sb>m.sa?m.b:-1)) : -1;
+    return `
+    <div class="match-card">
+      <div class="match-header">
+        <span class="match-num">第${m.id}試合</span>
+        <span class="match-status ${done?'status-done':'status-pending'}">${done?'✓ 終了':'未入力'}</span>
+      </div>
+      <div class="match-teams">
+        <div class="match-team" style="opacity:${done&&winner!==m.a&&winner!==-1?0.5:1}">
+          ${teamBadge(m.a,28,11)}
+          <div class="match-team-name" style="margin-top:4px;font-size:13px">${teams[m.a]}</div>
+        </div>
+        <div class="vs-area">
+          <span class="vs-text">セット数</span>
+          <div class="score-area">
+            <div class="score-box" style="border-color:${COLORS[m.a].border}40">
+              <input type="number" min="0" max="3" value="${m.sa??''}" placeholder="-"
+                onchange="updateScore(${m.id-1},'a',this.value)" />
+            </div>
+            <span class="score-colon">:</span>
+            <div class="score-box" style="border-color:${COLORS[m.b].border}40">
+              <input type="number" min="0" max="3" value="${m.sb??''}" placeholder="-"
+                onchange="updateScore(${m.id-1},'b',this.value)" />
+            </div>
+          </div>
+        </div>
+        <div class="match-team" style="opacity:${done&&winner!==m.b&&winner!==-1?0.5:1}">
+          ${teamBadge(m.b,28,11)}
+          <div class="match-team-name" style="margin-top:4px;font-size:13px">${teams[m.b]}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function updateScore(idx, side, val) {
+  const v = val===''?null:parseInt(val);
+  if(side==='a') matches[idx].sa=v;
+  else matches[idx].sb=v;
+  save();
+}
+
+function renderMatrix() {
+  const tbl = document.getElementById('matrix-table');
+  let html = '<tr><th style="font-size:10px">↓勝\\敗→</th>';
+  for(let j=0;j<n;j++) html+=`<th style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px">${teams[j].length>4?teams[j].slice(0,4)+'…':teams[j]}</th>`;
+  html += '</tr>';
+  for(let i=0;i<n;i++){
+    html += `<tr><th style="max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;text-align:left;padding-left:6px">${teams[i].length>4?teams[i].slice(0,4)+'…':teams[i]}</th>`;
+    for(let j=0;j<n;j++){
+      if(i===j){html+='<td class="diagonal">—</td>';continue;}
+      const m = matches.find(x=>(x.a===i&&x.b===j)||(x.a===j&&x.b===i));
+      let disp = '-';
+      if(m&&m.sa!==null&&m.sb!==null){
+        disp = m.a===i ? m.sa : m.sb;
+      }
+      html+=`<td style="font-weight:${disp!=='-'&&disp>0?'500':'400'};color:${disp!=='-'&&disp>0?COLORS[i].border:'var(--color-text-secondary)'}">${disp}</td>`;
+    }
+    html+='</tr>';
+  }
+  tbl.innerHTML=html;
+}
+
+function calcStats() {
+  return teams.map((_,i)=>{
+    let pts=0,wins=0,losses=0,sf=0,sa=0;
+    matches.forEach(m=>{
+      if(m.sa===null||m.sb===null) return;
+      if(m.a===i||m.b===i){
+        const ms=m.a===i?m.sa:m.sb;
+        const os=m.a===i?m.sb:m.sa;
+        sf+=ms; sa+=os;
+        if(ms>os){pts+=2;wins++;}
+        else if(ms<os){losses++;}
+        else pts+=1;
+      }
+    });
+    const setRate = sa===0 ? (sf===0?0:Infinity) : sf/sa;
+    return {i,pts,wins,losses,sf,sa,setRate};
+  }).sort((a,b)=>b.pts-a.pts||(b.setRate-a.setRate));
+}
+
+function renderRanking() {
+  const stats = calcStats();
+  const tbl = document.getElementById('ranking-table');
+  let html = `<tr>
+    <th style="text-align:left;padding-left:12px">チーム</th>
+    <th>勝</th><th>敗</th><th>pt</th><th>セット率</th>
+  </tr>`;
+  stats.forEach((s,rank)=>{
+    const rankClass = rank===0?'rank-1':rank===1?'rank-2':rank===2?'rank-3':'rank-num';
+    const sr = s.sa===0?(s.sf===0?'—':(s.sf+'/'+'0')):(s.sf+'/'+s.sa);
+    html+=`<tr>
+      <td><div class="team-cell" style="padding-left:4px">
+        <span style="font-size:14px;font-weight:500;min-width:20px;text-align:center" class="${rankClass}">${rank+1}</span>
+        <div style="width:24px;height:24px;border-radius:50%;background:${COLORS[s.i].bg};border:1.5px solid ${COLORS[s.i].border};display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;color:${COLORS[s.i].text}">${teams[s.i].charAt(0)}</div>
+        <span style="font-size:13px;font-weight:500">${teams[s.i]}</span>
+      </div></td>
+      <td style="color:var(--vb-accent2);font-weight:500">${s.wins}</td>
+      <td style="color:var(--color-text-secondary)">${s.losses}</td>
+      <td class="points-cell">${s.pts}</td>
+      <td style="font-size:12px;color:var(--color-text-secondary)">${sr}</td>
+    </tr>`;
+  });
+  tbl.innerHTML=html;
+}
+
+function refreshAll() {
+  renderTeams();
+  renderMatches();
+  if(document.getElementById('view-matrix').classList.contains('active')) renderMatrix();
+  if(document.getElementById('view-ranking').classList.contains('active')) renderRanking();
+}
+
+load();
+renderTeams();
+renderMatches();
+</script>
