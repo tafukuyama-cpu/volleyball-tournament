@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>バレーボール自主大会</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:#f4f6f4;color:#1a1a1a;min-height:100vh}
+
+.header{background:#0F6E56;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100}
+.header-icon{width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.header-title{font-size:17px;font-weight:700}
+.header-sub{font-size:11px;opacity:0.8;margin-top:1px}
+
+.tab-bar{display:flex;background:#fff;border-bottom:1px solid #e0e0e0;position:sticky;top:64px;z-index:99;overflow-x:auto}
+.tab-btn{flex:1;min-width:60px;padding:10px 4px 8px;border:none;background:transparent;cursor:pointer;font-size:11px;font-weight:500;color:#888;border-bottom:2px solid transparent;transition:all 0.15s;white-space:nowrap;font-family:'Noto Sans JP',sans-serif}
+.tab-btn.active{color:#0F6E56;border-bottom-color:#0F6E56}
+.tab-icon{font-size:18px;display:block;margin-bottom:2px}
+
+.view{display:none;padding:14px;max-width:480px;margin:0 auto}
+.view.active{display:block}
+
+.section-label{font-size:10px;font-weight:700;color:#888;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px}
+
+/* チーム */
+.team-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.team-badge{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.team-input{flex:1;border:1px solid #ddd;border-radius:8px;padding:8px 12px;font-size:14px;background:#fff;color:#1a1a1a;font-family:'Noto Sans JP',sans-serif}
+.team-input:focus{outline:none;border-color:#0F6E56}
+
+/* 試合カード */
+.match-card{background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:10px;border:1px solid #e8e8e8}
+.match-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.match-num{font-size:11px;font-weight:700;color:#888}
+.status-badge{font-size:10px;padding:2px 8px;border-radius:20px;font-weight:700}
+.status-pending{background:#f0f0f0;color:#888}
+.status-done{background:#e1f5ee;color:#0F6E56}
+
+.match-body{display:flex;align-items:center;gap:6px}
+.match-team{flex:1;text-align:center}
+.match-team-badge{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin:0 auto 4px}
+.match-team-name{font-size:12px;font-weight:500;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.match-winner{font-weight:700;color:#0F6E56}
+
+.vs-col{text-align:center;flex-shrink:0}
+.vs-label{font-size:9px;color:#aaa;display:block;margin-bottom:4px}
+.score-inputs{display:flex;align-items:center;gap:4px}
+.score-box{width:40px;height:40px;border:1.5px solid #ddd;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.score-box input{width:100%;height:100%;border:none;background:transparent;text-align:center;font-size:17px;font-weight:700;color:#1a1a1a;padding:0;font-family:'Noto Sans JP',sans-serif}
+.score-box input:focus{outline:none}
+.score-colon{font-size:16px;font-weight:700;color:#bbb}
+
+/* 対戦表 */
+.matrix-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.matrix-table{width:100%;border-collapse:collapse;font-size:12px;min-width:280px}
+.matrix-table th,.matrix-table td{border:1px solid #e8e8e8;text-align:center;padding:7px 4px}
+.matrix-table th{background:#f8f8f8;font-weight:700;font-size:10px;color:#555}
+.matrix-table .diag{background:#f0f0f0;color:#bbb}
+.matrix-table .win-cell{font-weight:700;color:#0F6E56}
+.matrix-table .lose-cell{color:#ccc}
+
+/* 順位表 */
+.ranking-table{width:100%;border-collapse:collapse}
+.ranking-table th{font-size:11px;color:#888;font-weight:700;padding:8px 6px;border-bottom:2px solid #e8e8e8;text-align:center}
+.ranking-table th:first-child{text-align:left}
+.ranking-table td{padding:11px 6px;border-bottom:1px solid #f0f0f0;text-align:center;font-size:13px}
+.ranking-table td:first-child{text-align:left}
+.rank-badge{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-right:6px}
+.rank-1{background:#FFF3CD;color:#856404}
+.rank-2{background:#f0f0f0;color:#555}
+.rank-3{background:#FDE8DC;color:#993C1D}
+.rank-other{background:transparent;color:#aaa}
+.pts-cell{font-size:16px;font-weight:700;color:#0F6E56}
+.team-cell-inner{display:flex;align-items:center;gap:6px}
+
+/* ルール */
+.rule-card{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;border:1px solid #e8e8e8}
+.rule-title{font-size:13px;font-weight:700;color:#0F6E56;margin-bottom:6px}
+.rule-body{font-size:13px;color:#444;line-height:1.7}
+
+.info-box{background:#e8f5f0;border-radius:10px;padding:12px 14px;font-size:12px;color:#0F6E56;line-height:1.6;margin-top:10px}
+
+.save-btn{width:100%;padding:12px;background:#0F6E56;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px;font-family:'Noto Sans JP',sans-serif}
+.save-btn:active{opacity:0.85}
+.save-msg{text-align:center;font-size:12px;color:#0F6E56;margin-top:8px;height:18px;transition:opacity 0.3s}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🏐</div>
+  <div>
+    <div class="header-title">バレーボール自主大会</div>
+    <div class="header-sub">5チーム総当たり戦</div>
+  </div>
+</div>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('teams')"><span class="tab-icon">👥</span>チーム</button>
+  <button class="tab-btn" onclick="switchTab('matches')"><span class="tab-icon">🏐</span>試合</button>
+  <button class="tab-btn" onclick="switchTab('matrix')"><span class="tab-icon">📊</span>対戦表</button>
+  <button class="tab-btn" onclick="switchTab('ranking')"><span class="tab-icon">🏆</span>順位</button>
+  <button class="tab-btn" onclick="switchTab('rules')"><span class="tab-icon">📋</span>ルール</button>
+</div>
+
+<div id="view-teams" class="view active">
+  <div class="section-label">チーム名を入力</div>
+  <div id="team-list"></div>
+  <button class="save-btn" onclick="saveData()">💾 保存する</button>
+  <div class="save-msg" id="save-msg"></div>
+  <div class="info-box">チーム名を編集後「保存する」を押してください。対戦表・順位表に反映されます。</div>
+</div>
+
+<div id="view-matches" class="view">
+  <div class="section-label">全10試合 — セット数を入力して保存</div>
+  <div id="match-list"></div>
+  <button class="save-btn" onclick="saveData()">💾 保存する</button>
+  <div class="save-msg" id="save-msg2"></div>
+</div>
+
+<div id="view-matrix" class="view">
+  <div class="section-label">対戦表（行=自チームのセット数）</div>
+  <div class="matrix-wrap">
+    <table class="matrix-table" id="matrix-table"></table>
+  </div>
+  <div class="info-box" style="margin-top:12px">例：A行B列=2、B行A列=1 → Aが2-1でBに勝利</div>
+</div>
+
+<div id="view-ranking" class="view">
+  <div class="section-label">現在の順位</div>
+  <div style="background:#fff;border-radius:12px;border:1px solid #e8e8e8;overflow:hidden">
+    <table class="ranking-table" id="ranking-table"></table>
+  </div>
+  <div class="info-box" style="margin-top:12px">勝=2pt / 敗=0pt。同点の場合はセット率で比較</div>
+</div>
+
+<div id="view-rules" class="view">
+  <div class="section-label">大会ルール</div>
+  <div class="rule-card">
+    <div class="rule-title">🏆 試合形式</div>
+    <div class="rule-body">5チーム総当たり戦（全10試合）<br>各対戦：3セットマッチ</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-title">🏐 セット・得点</div>
+    <div class="rule-body">1・2セット目：25点先取（デュース有）<br>3セット目（ファイナル）：15点先取（デュース有）<br>デュース：2点差をつけた方が取得</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-title">📈 勝敗・順位</div>
+    <div class="rule-body">勝利：2pt ／ 敗北：0pt<br>引き分けが発生した場合：各1pt<br>同点の場合：セット率 → 得点率の順で比較</div>
+  </div>
+  <div class="rule-card">
+    <div class="rule-title">⏱ その他</div>
+    <div class="rule-body">交代：1セットにつき6回まで<br>タイムアウト：1セットにつき2回（30秒）<br>サービス順はじゃんけんで決定</div>
+  </div>
+</div>
+
+<script>
+const COLORS=[
+  {bg:'#e1f5ee',text:'#085041',border:'#0F6E56'},
+  {bg:'#e6f1fb',text:'#0C447C',border:'#185FA5'},
+  {bg:'#faece7',text:'#712B13',border:'#993C1D'},
+  {bg:'#faeeda',text:'#633806',border:'#854F0B'},
+  {bg:'#fbeaf0',text:'#72243E',border:'#993556'},
+];
+
+// デフォルトデータ
+var teams=['Aチーム','Bチーム','Cチーム','Dチーム','Eチーム'];
+var matches=genMatches();
+
+function genMatches(){
+  var m=[];var num=1;
+  for(var i=0;i<5;i++) for(var j=i+1;j<5;j++){
+    m.push({id:num++,a:i,b:j,sa:null,sb:null});
+  }
+  return m;
+}
+
+// localStorage を try-catch で安全に使う
+function saveData(){
+  try{
+    localStorage.setItem('vb_teams',JSON.stringify(teams));
+    localStorage.setItem('vb_matches',JSON.stringify(matches));
+    showSaveMsg();
+  }catch(e){
+    showSaveMsg('⚠ 保存できませんでした');
+  }
+}
+
+function loadData(){
+  try{
+    var t=localStorage.getItem('vb_teams');
+    if(t) teams=JSON.parse(t);
+    var m=localStorage.getItem('vb_matches');
+    if(m) matches=JSON.parse(m);
+  }catch(e){}
+}
+
+function showSaveMsg(msg){
+  var els=['save-msg','save-msg2'];
+  els.forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    el.textContent=msg||'✓ 保存しました';
+    el.style.opacity=1;
+    setTimeout(function(){el.style.opacity=0;},2000);
+  });
+}
+
+function switchTab(name){
+  var tabs=['teams','matches','matrix','ranking','rules'];
+  var btns=document.querySelectorAll('.tab-btn');
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active');});
+  btns.forEach(function(b){b.classList.remove('active');});
+  document.getElementById('view-'+name).classList.add('active');
+  btns[tabs.indexOf(name)].classList.add('active');
+  if(name==='matrix') renderMatrix();
+  if(name==='ranking') renderRanking();
+  if(name==='matches') renderMatches();
+  if(name==='teams') renderTeams();
+}
+
+function badgeHTML(i,size,fs){
+  size=size||32; fs=fs||13;
+  var c=COLORS[i];
+  return '<div style="width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+c.bg+';border:2px solid '+c.border+';display:flex;align-items:center;justify-content:center;font-size:'+fs+'px;font-weight:700;color:'+c.text+';flex-shrink:0">'+teams[i].charAt(0)+'</div>';
+}
+
+function renderTeams(){
+  var el=document.getElementById('team-list');
+  if(!el) return;
+  el.innerHTML=teams.map(function(t,i){
+    return '<div class="team-row">'+badgeHTML(i,34,13)+'<input class="team-input" value="'+escHtml(t)+'" oninput="teams['+i+']=this.value;updateBadges()" placeholder="チーム'+(i+1)+'名" /></div>';
+  }).join('');
+}
+
+function updateBadges(){
+  // バッジの頭文字だけ更新
+  document.querySelectorAll('.team-badge').forEach(function(b,i){
+    if(teams[i]) b.textContent=teams[i].charAt(0);
+  });
+}
+
+function renderMatches(){
+  var el=document.getElementById('match-list');
+  if(!el) return;
+  el.innerHTML=matches.map(function(m){
+    var done=m.sa!==null&&m.sb!==null&&m.sa!==''&&m.sb!=='';
+    var winner=done?(m.sa>m.sb?m.a:(m.sb>m.sa?m.b:-1)):-1;
+    var aName=teams[m.a]||'チーム'+(m.a+1);
+    var bName=teams[m.b]||'チーム'+(m.b+1);
+    return '<div class="match-card">'+
+      '<div class="match-header">'+
+        '<span class="match-num">第'+m.id+'試合</span>'+
+        '<span class="status-badge '+(done?'status-done':'status-pending')+'">'+(done?'✓ 終了':'未入力')+'</span>'+
+      '</div>'+
+      '<div class="match-body">'+
+        '<div class="match-team" style="opacity:'+(done&&winner!==m.a&&winner!==-1?'0.4':'1')+'">'+
+          '<div class="match-team-badge" style="background:'+COLORS[m.a].bg+';border:2px solid '+COLORS[m.a].border+';color:'+COLORS[m.a].text+'">'+aName.charAt(0)+'</div>'+
+          '<div class="match-team-name'+(done&&winner===m.a?' match-winner':'')+'">'+escHtml(aName)+'</div>'+
+        '</div>'+
+        '<div class="vs-col">'+
+          '<span class="vs-label">セット数</span>'+
+          '<div class="score-inputs">'+
+            '<div class="score-box" style="border-color:'+COLORS[m.a].border+'">'+
+              '<input type="number" min="0" max="3" value="'+(m.sa!==null&&m.sa!==''?m.sa:'')+'" placeholder="-" onchange="setScore('+(m.id-1)+',\'a\',this.value)" />'+
+            '</div>'+
+            '<span class="score-colon">:</span>'+
+            '<div class="score-box" style="border-color:'+COLORS[m.b].border+'">'+
+              '<input type="number" min="0" max="3" value="'+(m.sb!==null&&m.sb!==''?m.sb:'')+'" placeholder="-" onchange="setScore('+(m.id-1)+',\'b\',this.value)" />'+
+            '</div>'+
+          '</div>'+
+        '</div>'+
+        '<div class="match-team" style="opacity:'+(done&&winner!==m.b&&winner!==-1?'0.4':'1')+'">'+
+          '<div class="match-team-badge" style="background:'+COLORS[m.b].bg+';border:2px solid '+COLORS[m.b].border+';color:'+COLORS[m.b].text+'">'+bName.charAt(0)+'</div>'+
+          '<div class="match-team-name'+(done&&winner===m.b?' match-winner':'')+'">'+escHtml(bName)+'</div>'+
+        '</div>'+
+      '</div>'+
+    '</div>';
+  }).join('');
+}
+
+function setScore(idx,side,val){
+  var v=val===''?null:parseInt(val);
+  if(side==='a') matches[idx].sa=v;
+  else matches[idx].sb=v;
+}
+
+function renderMatrix(){
+  var tbl=document.getElementById('matrix-table');
+  if(!tbl) return;
+  var html='<tr><th style="font-size:10px;background:#f8f8f8">↓自\\敵→</th>';
+  for(var j=0;j<5;j++){
+    var name=teams[j]||'チーム'+(j+1);
+    html+='<th>'+escHtml(name.length>4?name.slice(0,4)+'…':name)+'</th>';
+  }
+  html+='</tr>';
+  for(var i=0;i<5;i++){
+    var iname=teams[i]||'チーム'+(i+1);
+    html+='<tr><th style="text-align:left;padding-left:8px">'+escHtml(iname.length>4?iname.slice(0,4)+'…':iname)+'</th>';
+    for(var j=0;j<5;j++){
+      if(i===j){html+='<td class="diag">—</td>';continue;}
+      var m=null;
+      for(var k=0;k<matches.length;k++){
+        if((matches[k].a===i&&matches[k].b===j)||(matches[k].a===j&&matches[k].b===i)){m=matches[k];break;}
+      }
+      var disp='－';var cls='';
+      if(m&&m.sa!==null&&m.sb!==null&&m.sa!==''&&m.sb!==''){
+        var mySet=m.a===i?m.sa:m.sb;
+        var opSet=m.a===i?m.sb:m.sa;
+        disp=mySet;
+        cls=mySet>opSet?'win-cell':'lose-cell';
+      }
+      html+='<td class="'+cls+'">'+disp+'</td>';
+    }
+    html+='</tr>';
+  }
+  tbl.innerHTML=html;
+}
+
+function calcStats(){
+  return teams.map(function(_,i){
+    var pts=0,wins=0,losses=0,draws=0,sf=0,sa=0;
+    matches.forEach(function(m){
+      if(m.sa===null||m.sb===null||m.sa===''||m.sb==='') return;
+      if(m.a===i||m.b===i){
+        var ms=m.a===i?parseInt(m.sa):parseInt(m.sb);
+        var os=m.a===i?parseInt(m.sb):parseInt(m.sa);
+        sf+=ms; sa+=os;
+        if(ms>os){pts+=2;wins++;}
+        else if(ms<os){losses++;}
+        else{pts+=1;draws++;}
+      }
+    });
+    var setRate=sa===0?(sf===0?0:999):sf/sa;
+    return {i:i,pts:pts,wins:wins,losses:losses,draws:draws,sf:sf,sa:sa,setRate:setRate};
+  }).sort(function(a,b){return b.pts-a.pts||(b.setRate-a.setRate);});
+}
+
+function renderRanking(){
+  var stats=calcStats();
+  var tbl=document.getElementById('ranking-table');
+  if(!tbl) return;
+  var html='<tr><th style="text-align:left;padding-left:12px">チーム</th><th>勝</th><th>負</th><th>pt</th><th>S率</th></tr>';
+  stats.forEach(function(s,rank){
+    var rankCls=rank===0?'rank-1':rank===1?'rank-2':rank===2?'rank-3':'rank-other';
+    var sr=s.sa===0?(s.sf===0?'—':s.sf+'/0'):(Math.round(s.sf/s.sa*100)/100).toFixed(2);
+    var name=teams[s.i]||'チーム'+(s.i+1);
+    html+='<tr>'+
+      '<td><div class="team-cell-inner">'+
+        '<span class="rank-badge '+rankCls+'">'+(rank+1)+'</span>'+
+        '<div style="width:22px;height:22px;border-radius:50%;background:'+COLORS[s.i].bg+';border:2px solid '+COLORS[s.i].border+';display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:'+COLORS[s.i].text+'">'+name.charAt(0)+'</div>'+
+        '<span style="font-size:13px;font-weight:500">'+escHtml(name)+'</span>'+
+      '</div></td>'+
+      '<td style="color:#0F6E56;font-weight:700">'+s.wins+'</td>'+
+      '<td style="color:#aaa">'+s.losses+'</td>'+
+      '<td class="pts-cell">'+s.pts+'</td>'+
+      '<td style="font-size:12px;color:#888">'+sr+'</td>'+
+    '</tr>';
+  });
+  tbl.innerHTML=html;
+}
+
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// 初期化
+loadData();
+renderTeams();
+renderMatches();
+</script>
+</body>
+</html>
